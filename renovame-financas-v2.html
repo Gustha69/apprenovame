@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Renova-me · Controle Financeiro</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Nunito:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:       #080D26;
+  --navy-mid:   #0D1540;
+  --navy-card:  #111A4A;
+  --navy-hover: #172060;
+  --navy-line:  rgba(201,168,76,0.14);
+  --gold:       #C9A84C;
+  --gold-l:     #E8C96A;
+  --gold-dim:   #7A6020;
+  --white:      #F0EAD8;
+  --white-dim:  #9B94808;
+  --white-d:    #8A8070;
+  --green:      #2ECC9A;
+  --green-d:    #1A7A5C;
+  --green-bg:   rgba(46,204,154,0.10);
+  --red:        #E05C5C;
+  --red-d:      #8B2020;
+  --red-bg:     rgba(224,92,92,0.10);
+  --blue:       #5B9BD5;
+  --blue-bg:    rgba(91,155,213,0.12);
+  --orange:     #E8904A;
+  --orange-bg:  rgba(232,144,74,0.12);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+
+body{
+  background:var(--navy);
+  color:var(--white);
+  font-family:'Nunito',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 15% 20%, rgba(201,168,76,.055) 0%,transparent 70%),
+    radial-gradient(ellipse 50% 60% at 85% 75%, rgba(46,204,154,.04) 0%,transparent 70%);
+}
+
+/* ── scrollbar ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--navy-mid)}
+::-webkit-scrollbar-thumb{background:var(--gold-dim);border-radius:3px}
+
+/* ══════ HEADER ══════ */
+header{
+  position:sticky;top:0;z-index:200;
+  background:rgba(8,13,38,.96);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--navy-line);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;height:58px;
+}
+.logo{display:flex;align-items:center;gap:13px}
+.cross{width:28px;height:28px;position:relative;flex-shrink:0}
+.cross::before,.cross::after{content:'';position:absolute;background:linear-gradient(135deg,var(--gold),var(--gold-l));border-radius:2px}
+.cross::before{width:4px;height:100%;left:50%;transform:translateX(-50%)}
+.cross::after{width:100%;height:4px;top:33%}
+.logo-text h1{font-family:'Cinzel',serif;font-size:1rem;font-weight:700;background:linear-gradient(90deg,var(--gold),var(--gold-l));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:2.5px}
+.logo-text p{font-size:.58rem;color:var(--white-d);letter-spacing:3px;text-transform:uppercase;margin-top:1px}
+.hdr-right{display:flex;align-items:center;gap:24px}
+.hdr-balance{text-align:right}
+.hdr-balance span{display:block;font-size:.58rem;color:var(--white-d);letter-spacing:2px;text-transform:uppercase}
+.hdr-balance strong{font-family:'Cinzel',serif;font-size:1.15rem;color:var(--gold-l)}
+
+/* ══════ NAV ══════ */
+nav{
+  position:sticky;top:58px;z-index:190;
+  background:rgba(8,13,38,.96);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--navy-line);
+  display:flex;gap:2px;padding:0 28px;overflow-x:auto;
+}
+nav button{
+  background:none;border:none;cursor:pointer;
+  font-family:'Nunito',sans-serif;font-size:.72rem;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--white-d);padding:14px 16px 12px;
+  border-bottom:2px solid transparent;
+  transition:all .2s;white-space:nowrap;
+}
+nav button.active{color:var(--gold);border-bottom-color:var(--gold)}
+nav button:not(.active):hover{color:var(--white);border-bottom-color:rgba(201,168,76,.3)}
+
+/* ══════ MAIN ══════ */
+main{position:relative;z-index:1;max-width:1160px;margin:0 auto;padding:26px 28px 80px}
+.tab{display:none}.tab.active{display:block;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══════ SECTION TITLE ══════ */
+.stitle{
+  font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:3px;
+  text-transform:uppercase;color:var(--gold);
+  display:flex;align-items:center;gap:10px;margin-bottom:14px;
+}
+.stitle::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(201,168,76,.35),transparent)}
+
+/* ══════ PANEL / CARD ══════ */
+.panel{
+  background:var(--navy-card);border:1px solid var(--navy-line);
+  border-radius:14px;padding:22px 24px;margin-bottom:22px;
+}
+.cards-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:14px;margin-bottom:22px}
+.kcard{
+  background:var(--navy-card);border:1px solid var(--navy-line);
+  border-radius:14px;padding:18px 20px;position:relative;overflow:hidden;
+  transition:border-color .2s,transform .2s;
+}
+.kcard:hover{border-color:rgba(201,168,76,.4);transform:translateY(-2px)}
+.kcard::after{content:'';position:absolute;top:0;right:0;width:56px;height:56px;border-radius:0 14px 0 56px;opacity:.07}
+.kcard.g::after{background:var(--green)}.kcard.r::after{background:var(--red)}
+.kcard.o::after{background:var(--gold)}.kcard.b::after{background:var(--blue)}
+.kcard-label{font-size:.6rem;letter-spacing:2px;text-transform:uppercase;color:var(--white-d);margin-bottom:7px}
+.kcard-val{font-family:'Cinzel',serif;font-size:1.45rem;font-weight:600}
+.kcard.g .kcard-val{color:var(--green)}.kcard.r .kcard-val{color:var(--red)}
+.kcard.o .kcard-val{color:var(--gold-l)}.kcard.b .kcard-val{color:var(--blue)}
+.kcard-sub{font-size:.68rem;color:var(--white-d);margin-top:4px}
+
+/* ══════ FORM ══════ */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:13px;margin-bottom:15px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:.62rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--white-d)}
+.fg input,.fg select,.fg textarea{
+  background:rgba(255,255,255,.04);border:1px solid rgba(201,168,76,.2);
+  border-radius:8px;color:var(--white);font-family:'Nunito',sans-serif;font-size:.86rem;
+  padding:9px 12px;outline:none;transition:border-color .2s,background .2s;
+}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--gold);background:rgba(201,168,76,.06)}
+.fg select option{background:var(--navy-mid)}
+.fg textarea{resize:vertical;min-height:68px}
+.fg.span2{grid-column:1/-1}
+
+/* ══════ BUTTONS ══════ */
+.btn{display:inline-flex;align-items:center;gap:7px;cursor:pointer;border:none;border-radius:9px;
+  font-family:'Nunito',sans-serif;font-weight:800;font-size:.74rem;letter-spacing:1.5px;
+  text-transform:uppercase;padding:10px 22px;transition:all .18s}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-l));color:var(--navy)}
+.btn-gold:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn-green{background:linear-gradient(135deg,var(--green-d),var(--green));color:var(--navy)}
+.btn-green:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn-red{background:var(--red-bg);border:1px solid rgba(224,92,92,.4);color:var(--red)}
+.btn-red:hover{background:rgba(224,92,92,.22)}
+.btn-ghost{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);color:var(--white-d)}
+.btn-ghost:hover{background:rgba(255,255,255,.1);color:var(--white)}
+.btn-blue{background:var(--blue-bg);border:1px solid rgba(91,155,213,.4);color:var(--blue)}
+.btn-blue:hover{background:rgba(91,155,213,.22)}
+.btn-row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+
+/* ══════ TABLE ══════ */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+thead tr{background:rgba(201,168,76,.08)}
+th{text-align:left;font-size:.6rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);padding:10px 14px;white-space:nowrap}
+tbody tr{border-bottom:1px solid rgba(255,255,255,.04);transition:background .13s}
+tbody tr:hover{background:var(--navy-hover)}
+td{padding:10px 14px;color:var(--white-d);vertical-align:middle}
+td b{color:var(--white);font-weight:600}
+.amt-in{color:var(--green);font-family:'Cinzel',serif;font-weight:600}
+.amt-out{color:var(--red);font-family:'Cinzel',serif;font-weight:600}
+.del{background:none;border:none;cursor:pointer;color:rgba(224,92,92,.45);font-size:.95rem;padding:2px 5px;transition:color .18s}
+.del:hover{color:var(--red)}
+.edit-btn{background:none;border:none;cursor:pointer;color:rgba(201,168,76,.45);font-size:.9rem;padding:2px 5px;transition:color .18s}
+.edit-btn:hover{color:var(--gold)}
+
+/* ══════ BADGES ══════ */
+.badge{display:inline-block;font-size:.6rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:20px}
+.b-rifa     {background:var(--blue-bg); color:#8CBFFF;border:1px solid rgba(91,155,213,.3)}
+.b-insc     {background:var(--green-bg);color:var(--green);border:1px solid rgba(46,204,154,.28)}
+.b-outros   {background:var(--orange-bg);color:var(--orange);border:1px solid rgba(232,144,74,.28)}
+.b-saida    {background:var(--red-bg);  color:var(--red);border:1px solid rgba(224,92,92,.28)}
+.b-pix      {background:rgba(46,204,154,.1);color:#7AE8C8;border:1px solid rgba(46,204,154,.22)}
+.b-dinheiro {background:rgba(201,168,76,.1);color:var(--gold-l);border:1px solid rgba(201,168,76,.22)}
+.b-alim     {background:rgba(232,144,74,.1); color:var(--orange);border:1px solid rgba(232,144,74,.22)}
+.b-mat      {background:var(--blue-bg);color:#8CBFFF;border:1px solid rgba(91,155,213,.22)}
+.b-evento   {background:rgba(201,168,76,.1);color:var(--gold-l);border:1px solid rgba(201,168,76,.22)}
+.b-transp   {background:rgba(150,150,220,.12);color:#AAAAEE;border:1px solid rgba(150,150,220,.22)}
+.b-grafica  {background:rgba(180,100,200,.12);color:#DDA0EE;border:1px solid rgba(180,100,200,.22)}
+.b-outros-s {background:rgba(150,150,150,.1);color:#BBBBBB;border:1px solid rgba(150,150,150,.22)}
+
+/* ══════ FILTER BAR ══════ */
+.fbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:15px}
+.fbar input,.fbar select{
+  background:rgba(255,255,255,.04);border:1px solid rgba(201,168,76,.18);
+  border-radius:8px;color:var(--white);font-family:'Nunito',sans-serif;font-size:.8rem;
+  padding:7px 12px;outline:none;transition:border-color .2s;
+}
+.fbar input:focus,.fbar select:focus{border-color:var(--gold)}
+.fbar select option{background:var(--navy-mid)}
+
+/* ══════ IMPORT DROP ZONE ══════ */
+.dropzone{
+  border:2px dashed rgba(201,168,76,.28);border-radius:12px;
+  padding:36px;text-align:center;cursor:pointer;
+  transition:all .2s;background:rgba(201,168,76,.02);
+}
+.dropzone:hover,.dropzone.drag{border-color:var(--gold);background:rgba(201,168,76,.06)}
+.dropzone input{display:none}
+.dropzone-icon{font-size:2.2rem;margin-bottom:10px}
+.dropzone p{color:var(--white-d);font-size:.82rem;margin-top:6px}
+
+/* ══════ CHARTS ══════ */
+.chart-wrap{display:flex;align-items:flex-end;gap:10px;height:180px;padding-top:12px;overflow-x:auto;min-height:200px}
+.bar-grp{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:52px}
+.bar-pair{display:flex;align-items:flex-end;gap:3px;height:160px}
+.bar{width:20px;border-radius:4px 4px 0 0;transition:height .55s cubic-bezier(.34,1.56,.64,1);cursor:pointer;min-height:3px}
+.bar.in {background:linear-gradient(180deg,var(--green),var(--green-d))}
+.bar.out{background:linear-gradient(180deg,var(--red),var(--red-d))}
+.bar-lbl{font-size:.6rem;color:var(--white-d);letter-spacing:.5px;white-space:nowrap}
+
+/* donut */
+.donut-row{display:flex;align-items:center;gap:18px}
+.donut{width:88px;height:88px;flex-shrink:0}
+.legend{display:flex;flex-direction:column;gap:7px;flex:1}
+.leg-item{display:flex;align-items:center;gap:7px;font-size:.77rem}
+.leg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.leg-item span:last-child{margin-left:auto;font-family:'Cinzel',serif;font-size:.78rem;font-weight:600;color:var(--white)}
+
+/* ══════ BREAKDOWN GRID ══════ */
+.bd-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px}
+@media(max-width:680px){.bd-grid{grid-template-columns:1fr}}
+
+/* ══════ EMPTY ══════ */
+.empty{text-align:center;padding:42px 20px;color:var(--white-d)}
+.empty .ec{font-size:2.2rem;opacity:.25;margin-bottom:10px}
+.empty p{font-size:.83rem}
+
+/* ══════ CLASS RULE CARD ══════ */
+.rule-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:20px}
+.rule-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:14px 16px}
+.rule-card-title{font-size:.65rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+.rule-card-title.g{color:var(--green)}.rule-card-title.b{color:var(--blue)}.rule-card-title.o{color:var(--orange)}
+.rule-card p{font-size:.8rem;color:var(--white-d);line-height:1.55}
+.rule-card code{background:rgba(201,168,76,.1);color:var(--gold-l);padding:1px 6px;border-radius:4px;font-size:.76rem}
+
+/* ══════ VERSE ══════ */
+.verse{font-size:.7rem;font-style:italic;color:rgba(201,168,76,.42);text-align:center;padding:8px 0 0;letter-spacing:.4px}
+
+/* ══════ TOAST ══════ */
+#toast{
+  position:fixed;bottom:24px;right:24px;
+  background:var(--navy-card);border:1px solid rgba(201,168,76,.4);
+  color:var(--white);padding:12px 20px;border-radius:10px;
+  font-size:.83rem;font-weight:700;z-index:9999;
+  transform:translateY(70px);opacity:0;
+  transition:all .3s cubic-bezier(.34,1.56,.64,1);
+  max-width:300px;
+}
+#toast.show{transform:translateY(0);opacity:1}
+
+/* ══════ MODAL ══════ */
+.modal-bg{
+  display:none;position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,.65);backdrop-filter:blur(4px);
+  align-items:center;justify-content:center;
+}
+.modal-bg.open{display:flex}
+.modal{
+  background:var(--navy-card);border:1px solid var(--navy-line);
+  border-radius:16px;padding:28px;width:100%;max-width:480px;
+  animation:fadeUp .25s ease;
+}
+.modal h3{font-family:'Cinzel',serif;font-size:.85rem;letter-spacing:2px;color:var(--gold);margin-bottom:20px}
+.modal .btn-row{margin-top:20px;justify-content:flex-end}
+
+/* ══════ MODE BUTTONS ══════ */
+.mode-btn{
+  display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+  padding:8px 18px;border-radius:9px;font-size:.75rem;font-weight:700;
+  letter-spacing:1.2px;text-transform:uppercase;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);
+  color:var(--white-d);transition:all .18s;user-select:none;
+}
+.mode-btn.active{background:rgba(201,168,76,.14);border-color:var(--gold);color:var(--gold-l)}
+.mode-btn:hover:not(.active){background:rgba(255,255,255,.08);color:var(--white)}
+
+/* ══════ RESPONSIVE ══════ */
+@media(max-width:600px){
+  header{padding:0 14px}
+  main{padding:18px 14px 80px}
+  nav{padding:0 12px}
+  nav button{font-size:.64rem;padding:12px 10px 10px}
+  .cards-row{grid-template-columns:1fr 1fr}
+  .fgrid{grid-template-columns:1fr}
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+  // Disable worker for mobile compatibility (fake worker is fine, just slower)
+  if (typeof pdfjsLib !== 'undefined') {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = '';
+  }
+</script>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="cross"></div>
+    <div class="logo-text">
+      <h1>RENOVA-ME</h1>
+      <p>Controle Financeiro · EJC</p>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div class="hdr-balance">
+      <span>Saldo atual</span>
+      <strong id="hdrSaldo">R$ 0,00</strong>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="goTab('dashboard',this)">📊 Dashboard</button>
+  <button onclick="goTab('base',this)">📥 Base de Dados</button>
+  <button onclick="goTab('classificacao',this)">🏷️ Classificação</button>
+  <button onclick="goTab('manual',this)">✏️ Controle Manual</button>
+  <button onclick="goTab('importar',this)">📂 Importar</button>
+</nav>
+
+<main>
+
+<!-- ════════════════════════════════
+     TAB: DASHBOARD
+════════════════════════════════ -->
+<div id="tab-dashboard" class="tab active">
+  <p class="verse">«Não vos conformeis com este mundo, mas transformai-vos pela renovação da vossa mente.» — Rm 12,2</p>
+
+  <div class="cards-row" style="margin-top:20px">
+    <div class="kcard g">
+      <div class="kcard-label">Total Entradas</div>
+      <div class="kcard-val" id="dTotalIn">R$ 0,00</div>
+      <div class="kcard-sub" id="dTotalInSub">—</div>
+    </div>
+    <div class="kcard r">
+      <div class="kcard-label">Total Saídas</div>
+      <div class="kcard-val" id="dTotalOut">R$ 0,00</div>
+      <div class="kcard-sub" id="dTotalOutSub">0 pagamentos</div>
+    </div>
+    <div class="kcard o">
+      <div class="kcard-label">Saldo Disponível</div>
+      <div class="kcard-val" id="dSaldo">R$ 0,00</div>
+      <div class="kcard-sub">Caixa do grupo</div>
+    </div>
+    <div class="kcard b">
+      <div class="kcard-label">Registros</div>
+      <div class="kcard-val" id="dCount">0</div>
+      <div class="kcard-sub" id="dCountSub">lançamentos</div>
+    </div>
+  </div>
+
+  <!-- Breakdown grid -->
+  <div class="bd-grid">
+    <div class="panel">
+      <div class="stitle">Entradas por Tipo</div>
+      <div class="donut-row">
+        <svg class="donut" viewBox="0 0 36 36">
+          <circle cx="18" cy="18" r="15.9" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="4"/>
+          <circle id="dRifaArc"  cx="18" cy="18" r="15.9" fill="none" stroke="#5B9BD5" stroke-width="4" stroke-dasharray="0 100" stroke-linecap="round" transform="rotate(-90 18 18)"/>
+          <circle id="dInscArc"  cx="18" cy="18" r="15.9" fill="none" stroke="#2ECC9A" stroke-width="4" stroke-dasharray="0 100" stroke-linecap="round" transform="rotate(-90 18 18)"/>
+          <circle id="dOutrosArc" cx="18" cy="18" r="15.9" fill="none" stroke="#E8904A" stroke-width="4" stroke-dasharray="0 100" stroke-linecap="round" transform="rotate(-90 18 18)"/>
+        </svg>
+        <div class="legend">
+          <div class="leg-item"><div class="leg-dot" style="background:#5B9BD5"></div><span>Rifa</span><span id="dRifaVal">R$ 0,00</span></div>
+          <div class="leg-item"><div class="leg-dot" style="background:#2ECC9A"></div><span>Inscrição</span><span id="dInscVal">R$ 0,00</span></div>
+          <div class="leg-item"><div class="leg-dot" style="background:#E8904A"></div><span>Outros</span><span id="dOutrosVal">R$ 0,00</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="stitle">Forma de Pagamento</div>
+      <div class="donut-row">
+        <svg class="donut" viewBox="0 0 36 36">
+          <circle cx="18" cy="18" r="15.9" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="4"/>
+          <circle id="dPixArc" cx="18" cy="18" r="15.9" fill="none" stroke="#2ECC9A" stroke-width="4" stroke-dasharray="0 100" stroke-linecap="round" transform="rotate(-90 18 18)"/>
+          <circle id="dDinArc" cx="18" cy="18" r="15.9" fill="none" stroke="#C9A84C" stroke-width="4" stroke-dasharray="0 100" stroke-linecap="round" transform="rotate(-90 18 18)"/>
+        </svg>
+        <div class="legend">
+          <div class="leg-item"><div class="leg-dot" style="background:#2ECC9A"></div><span>Pix</span><span id="dPixVal">R$ 0,00</span></div>
+          <div class="leg-item"><div class="leg-dot" style="background:#C9A84C"></div><span>Dinheiro</span><span id="dDinVal">R$ 0,00</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Despesas por categoria -->
+  <div class="panel">
+    <div class="stitle">Despesas por Categoria</div>
+    <div id="dCatBars" class="empty"><div class="ec">✞</div><p>Nenhuma saída registrada.</p></div>
+  </div>
+
+  <!-- Fluxo de caixa -->
+  <div class="panel">
+    <div class="stitle">Fluxo de Caixa — Entradas vs Saídas</div>
+    <div class="chart-wrap" id="dFluxo">
+      <div class="empty" style="width:100%"><div class="ec">✞</div><p>Nenhuma movimentação.</p></div>
+    </div>
+    <div style="display:flex;gap:18px;justify-content:center;margin-top:12px;font-size:.72rem">
+      <span style="color:var(--green)">■ Entradas</span>
+      <span style="color:var(--red)">■ Saídas</span>
+    </div>
+  </div>
+
+  <!-- Últimas 10 -->
+  <div class="panel">
+    <div class="stitle">Últimas Movimentações</div>
+    <div class="tw"><table>
+      <thead><tr><th>Data</th><th>Descrição</th><th>Classificação</th><th>Método</th><th style="text-align:right">Valor</th></tr></thead>
+      <tbody id="dUltimas"><tr><td colspan="5"><div class="empty"><p>Nenhuma movimentação ainda.</p></div></td></tr></tbody>
+    </table></div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════
+     TAB: BASE DE DADOS
+════════════════════════════════ -->
+<div id="tab-base" class="tab">
+  <div class="panel">
+    <div class="stitle">Base de Dados — Lançamentos Brutos</div>
+    <p style="font-size:.8rem;color:var(--white-d);margin-bottom:16px;line-height:1.6">
+      Todos os lançamentos importados ou inseridos manualmente. A classificação é aplicada automaticamente. Use o botão <strong style="color:var(--gold)">✏️ Editar</strong> para corrigir uma classificação errada.
+    </p>
+    <div class="fbar">
+      <input type="date" id="bFiltroIni" title="De">
+      <input type="date" id="bFiltroFim" title="Até">
+      <select id="bFiltroDir">
+        <option value="">Entrada + Saída</option>
+        <option value="E">Só Entradas</option>
+        <option value="S">Só Saídas</option>
+      </select>
+      <select id="bFiltroMetodo">
+        <option value="">Todos os métodos</option>
+        <option value="pix">Pix</option>
+        <option value="dinheiro">Dinheiro</option>
+      </select>
+      <button class="btn btn-gold" onclick="renderBase()">Filtrar</button>
+      <button class="btn btn-ghost" onclick="exportCSV()" style="margin-left:auto">⬇ Exportar CSV</button>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>Data</th><th>Descrição / Histórico</th><th>Tipo</th><th>Método</th><th>Classificação</th><th style="text-align:right">Valor</th><th></th></tr></thead>
+      <tbody id="baseBody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════
+     TAB: CLASSIFICAÇÃO
+════════════════════════════════ -->
+<div id="tab-classificacao" class="tab">
+
+  <div class="panel">
+    <div class="stitle">Regras de Classificação Automática</div>
+    <div class="rule-grid">
+      <div class="rule-card">
+        <div class="rule-card-title g">✅ Taxa de Inscrição</div>
+        <p>Qualquer entrada com valor <strong>exatamente igual a</strong> <code>R$ 50,00</code>.</p>
+      </div>
+      <div class="rule-card">
+        <div class="rule-card-title b">🎟️ Rifa</div>
+        <p>Qualquer entrada com valor <strong>múltiplo de 30</strong> — ex: <code>30, 60, 90, 120…</code></p>
+      </div>
+      <div class="rule-card">
+        <div class="rule-card-title o">💛 Outros</div>
+        <p>Entradas que <strong>não se encaixam</strong> em nenhuma regra acima. Requer ajuste manual se necessário.</p>
+      </div>
+    </div>
+    <p style="font-size:.78rem;color:var(--white-d);line-height:1.6;margin-top:4px">
+      ⚠️ A regra de <strong style="color:var(--green)">Inscrição (R$ 50)</strong> tem <strong>prioridade</strong> sobre a de Rifa. 
+      Você pode sobrescrever qualquer classificação clicando em <strong style="color:var(--gold)">✏️ Editar</strong> na Base de Dados.
+    </p>
+  </div>
+
+  <!-- Visão por classificação -->
+  <div class="panel">
+    <div class="stitle">Entradas — Por Classificação</div>
+    <div class="tw"><table>
+      <thead><tr><th>Classificação</th><th>Qtd</th><th>Via Pix</th><th>Via Dinheiro</th><th style="text-align:right">Total</th></tr></thead>
+      <tbody id="classBody"></tbody>
+    </table></div>
+  </div>
+
+  <!-- Visão saídas por categoria -->
+  <div class="panel">
+    <div class="stitle">Saídas — Por Categoria</div>
+    <div class="tw"><table>
+      <thead><tr><th>Categoria</th><th>Qtd</th><th>Via Pix</th><th>Via Dinheiro</th><th style="text-align:right">Total</th></tr></thead>
+      <tbody id="catBody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════
+     TAB: CONTROLE MANUAL
+════════════════════════════════ -->
+<div id="tab-manual" class="tab">
+
+  <!-- Entrada manual -->
+  <div class="panel">
+    <div class="stitle">Registrar Entrada</div>
+    <div class="fgrid">
+      <div class="fg"><label>Data *</label><input type="date" id="mEntData"></div>
+      <div class="fg"><label>Descrição / Histórico *</label><input type="text" id="mEntDesc" placeholder="Ex: PIX RECEBIDO – João Silva"></div>
+      <div class="fg"><label>Valor (R$) *</label><input type="number" id="mEntValor" placeholder="0,00" min="0" step="0.01"></div>
+      <div class="fg">
+        <label>Método *</label>
+        <select id="mEntMetodo">
+          <option value="">Selecione…</option>
+          <option value="pix">Pix</option>
+          <option value="dinheiro">Dinheiro</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Classificação Manual</label>
+        <select id="mEntClass">
+          <option value="">Auto (pelas regras)</option>
+          <option value="Taxa de Inscrição">Taxa de Inscrição</option>
+          <option value="Rifa">Rifa</option>
+          <option value="Outros">Outros</option>
+        </select>
+      </div>
+      <div class="fg"><label>Vendedor(a)</label>
+        <select id="mEntVend">
+          <option value="">—</option>
+          <option>Mayara</option><option>Samyra</option><option>Gabriela</option>
+          <option>Nathali</option><option>Yaskara</option><option>Gusthavo</option><option>Outro</option>
+        </select>
+      </div>
+      <div class="fg"><label>Nº Bilhete (Rifa)</label><input type="text" id="mEntRifa" placeholder="Ex: 201-210"></div>
+      <div class="fg span2"><label>Observações</label><textarea id="mEntObs" placeholder="Notas adicionais…"></textarea></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-green" onclick="addManualEntrada()">✚ Registrar Entrada</button>
+      <button class="btn btn-ghost" onclick="clearEnt()">Limpar</button>
+    </div>
+  </div>
+
+  <!-- Saída manual -->
+  <div class="panel">
+    <div class="stitle">Registrar Saída / Pagamento</div>
+    <div class="fgrid">
+      <div class="fg"><label>Data *</label><input type="date" id="mSaiData"></div>
+      <div class="fg"><label>Descrição / Fornecedor *</label><input type="text" id="mSaiDesc" placeholder="Ex: Lona decoração"></div>
+      <div class="fg"><label>Valor (R$) *</label><input type="number" id="mSaiValor" placeholder="0,00" min="0" step="0.01"></div>
+      <div class="fg">
+        <label>Método *</label>
+        <select id="mSaiMetodo">
+          <option value="">Selecione…</option>
+          <option value="pix">Pix</option>
+          <option value="dinheiro">Dinheiro</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Categoria *</label>
+        <select id="mSaiCat">
+          <option value="">Selecione…</option>
+          <option value="Alimentação">🍽️ Alimentação</option>
+          <option value="Material">📦 Material / Decoração</option>
+          <option value="Evento">🎉 Evento / Estrutura</option>
+          <option value="Transporte">🚌 Transporte</option>
+          <option value="Gráfica">🖨️ Gráfica / Impressão</option>
+          <option value="Música">🎵 Música / Ministério</option>
+          <option value="Outros">📌 Outros</option>
+        </select>
+      </div>
+      <div class="fg"><label>Pago por</label><input type="text" id="mSaiPago" placeholder="Nome de quem pagou"></div>
+      <div class="fg span2"><label>Observações</label><textarea id="mSaiObs" placeholder="Nota fiscal, comprovante, detalhes…"></textarea></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-red" onclick="addManualSaida()">✖ Registrar Saída</button>
+      <button class="btn btn-ghost" onclick="clearSai()">Limpar</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════
+     TAB: IMPORTAR
+════════════════════════════════ -->
+<div id="tab-importar" class="tab">
+  <div class="panel">
+    <div class="stitle">Importar Arquivo — Atualização Automática</div>
+    <p style="font-size:.82rem;color:var(--white-d);line-height:1.65;margin-bottom:20px">
+      Importe o extrato da noite. O sistema classifica automaticamente cada linha pelas regras de negócio
+      (<strong style="color:var(--green)">Inscrição = R$50</strong> · <strong style="color:var(--blue)">Rifa = múltiplo de 30</strong> · <strong style="color:var(--orange)">Outros</strong>).
+      Duplicatas são ignoradas pelo par <em>data + valor + descrição</em>.
+    </p>
+    <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+      <div id="modeCSV" class="mode-btn active" onclick="setMode('csv')">📄 CSV / TXT</div>
+      <div id="modePDF" class="mode-btn" onclick="setMode('pdf')">📕 PDF</div>
+    </div>
+    <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()"
+         ondragover="event.preventDefault();this.classList.add('drag')"
+         ondragleave="this.classList.remove('drag')"
+         ondrop="handleDrop(event)">
+      <input type="file" id="fileInput" accept=".csv,.txt,.pdf" onchange="handleFile(event)">
+      <div class="dropzone-icon" id="dropzoneIcon">📂</div>
+      <strong style="color:var(--gold-l)" id="dropzoneTitle">Clique ou arraste o arquivo aqui</strong>
+      <p id="dropzoneDesc">CSV ou PDF · Atualiza todo o dashboard automaticamente</p>
+    </div>
+    <div id="pdfStatus" style="display:none;margin-top:14px;padding:12px 16px;background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.2);border-radius:9px;font-size:.8rem;color:var(--white-d)"></div>
+
+    <div id="importPreview" style="display:none;margin-top:24px">
+      <div class="stitle">Pré-visualização</div>
+      <div style="font-size:.78rem;color:var(--white-d);margin-bottom:12px" id="importSummary"></div>
+      <div class="tw"><table>
+        <thead><tr><th>Data</th><th>Descrição</th><th>Tipo</th><th>Método</th><th>Classif. Auto</th><th style="text-align:right">Valor</th></tr></thead>
+        <tbody id="prevBody"></tbody>
+      </table></div>
+      <div class="btn-row" style="margin-top:16px">
+        <button class="btn btn-gold" onclick="confirmImport()">✔ Confirmar e Importar</button>
+        <button class="btn btn-ghost" onclick="cancelImport()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="csvHelpPanel">
+    <div class="stitle">Formato CSV Aceito</div>
+    <p style="font-size:.8rem;color:var(--white-d);line-height:1.8">
+      <strong>Colunas obrigatórias:</strong>
+      <code style="background:rgba(201,168,76,.1);color:var(--gold-l);padding:2px 7px;border-radius:4px;font-size:.76rem">data;descricao;valor;tipo;metodo</code>
+      <br><br>
+      <strong>tipo:</strong> <code style="background:rgba(255,255,255,.05);padding:1px 5px;border-radius:3px">E</code> = Entrada &nbsp;|&nbsp; <code style="background:rgba(255,255,255,.05);padding:1px 5px;border-radius:3px">S</code> = Saída<br>
+      <strong>metodo:</strong> <code style="background:rgba(255,255,255,.05);padding:1px 5px;border-radius:3px">pix</code> ou <code style="background:rgba(255,255,255,.05);padding:1px 5px;border-radius:3px">dinheiro</code><br>
+      <strong>categoria (saídas):</strong> Alimentação | Material | Evento | Transporte | Gráfica | Música | Outros<br><br>
+      Exemplo:
+    </p>
+    <code style="display:block;background:rgba(255,255,255,.03);padding:13px 16px;border-radius:9px;font-size:.76rem;color:var(--green);line-height:1.9;margin-top:10px;white-space:pre">data;descricao;valor;tipo;metodo;categoria
+2025-05-01;PIX RECEBIDO - JOAO SILVA;300;E;pix;
+2025-05-02;DINHEIRO - INSCRICAO JULIA;50;E;dinheiro;
+2025-05-03;TED - PAGAMENTO GRAFICA;250;S;pix;Gráfica</code>
+  </div>
+
+  <div class="panel">
+    <div class="stitle">📕 Importação via PDF</div>
+    <p style="font-size:.8rem;color:var(--white-d);line-height:1.8">
+      O sistema lê extratos bancários em PDF (Nubank, PicPay, Bradesco, Itaú…) e identifica automaticamente as linhas de movimentação.<br><br>
+      <strong style="color:var(--gold)">Como funciona:</strong> extrai o texto e busca padrões de <strong>data + descrição + valor</strong>. Entradas/saídas são detectadas pelo sinal do valor ou por palavras-chave como "PIX RECEBIDO", "PAGAMENTO", "TED".<br><br>
+      <strong style="color:var(--orange)">⚠️ PDFs escaneados (foto/imagem) não funcionam</strong> — apenas PDFs com texto selecionável. Revise sempre a pré-visualização antes de confirmar.
+    </p>
+  </div>
+
+  <div class="panel" style="text-align:center">
+    <div class="stitle">Limpar Todos os Dados</div>
+    <p style="font-size:.8rem;color:var(--white-d);margin-bottom:16px">Esta ação apaga todos os lançamentos. Não pode ser desfeita.</p>
+    <button class="btn btn-red" onclick="clearAll()">🗑 Zerar Base de Dados</button>
+  </div>
+</div>
+
+</main><!-- /main -->
+
+<!-- MODAL EDIÇÃO -->
+<div class="modal-bg" id="editModal">
+  <div class="modal">
+    <h3>✏️ Editar Classificação / Categoria</h3>
+    <div class="fgrid" style="grid-template-columns:1fr">
+      <div class="fg">
+        <label>Classificação / Categoria</label>
+        <select id="editClass">
+          <optgroup label="Entradas">
+            <option value="Taxa de Inscrição">Taxa de Inscrição</option>
+            <option value="Rifa">Rifa</option>
+            <option value="Outros">Outros</option>
+          </optgroup>
+          <optgroup label="Saídas">
+            <option value="Alimentação">Alimentação</option>
+            <option value="Material">Material</option>
+            <option value="Evento">Evento / Estrutura</option>
+            <option value="Transporte">Transporte</option>
+            <option value="Gráfica">Gráfica</option>
+            <option value="Música">Música / Ministério</option>
+            <option value="Outros-S">Outros (Saída)</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Observação</label>
+        <textarea id="editObs" rows="3" placeholder="Adicione uma nota sobre o ajuste…"></textarea>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-gold" onclick="saveEdit()">Salvar</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════
+//  STATE & STORAGE
+// ════════════════════════════════════════════
+const KEY = 'renovame_v2';
+let db = JSON.parse(localStorage.getItem(KEY) || '[]');
+let pendingImport = [];
+let editingId = null;
+
+const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+const uid  = () => Math.random().toString(36).slice(2,10);
+const today = () => new Date().toISOString().slice(0,10);
+
+const fmt = v => 'R$ ' + parseFloat(v||0).toFixed(2)
+  .replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+
+const fmtDate = s => {
+  if (!s) return '–';
+  const [y,m,d] = s.split('-');
+  return `${d}/${m}/${y}`;
+};
+
+// ── Auto-classification ──────────────────────
+function autoClass(valor, dir) {
+  if (dir === 'S') return null; // saídas não têm classificação de entrada
+  const v = parseFloat(valor);
+  if (v === 50) return 'Taxa de Inscrição';
+  if (v > 0 && v % 30 === 0) return 'Rifa';
+  return 'Outros';
+}
+
+// ════════════════════════════════════════════
+//  TABS
+// ════════════════════════════════════════════
+function goTab(name, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+  const renders = { dashboard: renderDashboard, base: renderBase,
+    classificacao: renderClassificacao, manual: () => {setToday()}, importar: () => {} };
+  renders[name]?.();
+}
+
+// ════════════════════════════════════════════
+//  TOAST
+// ════════════════════════════════════════════
+function toast(msg, type='ok') {
+  const el = document.getElementById('toast');
+  const colors = {ok:'rgba(46,204,154,.6)', err:'rgba(224,92,92,.6)', warn:'rgba(201,168,76,.6)'};
+  el.textContent = msg;
+  el.style.borderColor = colors[type] || colors.ok;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+// ════════════════════════════════════════════
+//  BADGES
+// ════════════════════════════════════════════
+function classBadge(tx) {
+  if (tx.dir === 'S') {
+    const map = {
+      'Alimentação':'b-alim','Material':'b-mat','Evento':'b-evento',
+      'Transporte':'b-transp','Gráfica':'b-grafica','Música':'b-evento',
+    };
+    const cls = map[tx.categoria] || 'b-outros-s';
+    return `<span class="badge ${cls}">${tx.categoria || 'Saída'}</span>`;
+  }
+  const m = { 'Taxa de Inscrição':'b-insc','Rifa':'b-rifa','Outros':'b-outros' };
+  const label = tx.classManual || tx.classAuto || 'Outros';
+  return `<span class="badge ${m[label]||'b-outros'}">${label}</span>`;
+}
+const metodoBadge = m => m === 'pix'
+  ? '<span class="badge b-pix">Pix</span>'
+  : '<span class="badge b-dinheiro">Dinheiro</span>';
+
+const catBadge = c => {
+  const m = {'Alimentação':'b-alim','Material':'b-mat','Evento':'b-evento','Transporte':'b-transp','Gráfica':'b-grafica','Música':'b-evento'};
+  return `<span class="badge ${m[c]||'b-outros-s'}">${c}</span>`;
+};
+
+// ════════════════════════════════════════════
+//  DASHBOARD
+// ════════════════════════════════════════════
+function renderDashboard() {
+  const ins  = db.filter(t => t.dir === 'E');
+  const outs = db.filter(t => t.dir === 'S');
+
+  const totalIn  = ins.reduce((s,t) => s + t.valor, 0);
+  const totalOut = outs.reduce((s,t) => s + t.valor, 0);
+  const saldo    = totalIn - totalOut;
+
+  const getRealClass = t => t.classManual || t.classAuto || 'Outros';
+  const rifa    = ins.filter(t => getRealClass(t) === 'Rifa').reduce((s,t)=>s+t.valor,0);
+  const insc    = ins.filter(t => getRealClass(t) === 'Taxa de Inscrição').reduce((s,t)=>s+t.valor,0);
+  const outros  = ins.filter(t => getRealClass(t) === 'Outros').reduce((s,t)=>s+t.valor,0);
+
+  const pixIn   = ins.filter(t => t.metodo === 'pix').reduce((s,t)=>s+t.valor,0);
+  const dinIn   = ins.filter(t => t.metodo === 'dinheiro').reduce((s,t)=>s+t.valor,0);
+
+  // KCards
+  document.getElementById('dTotalIn').textContent    = fmt(totalIn);
+  document.getElementById('dTotalInSub').textContent = ins.length + ' entradas';
+  document.getElementById('dTotalOut').textContent   = fmt(totalOut);
+  document.getElementById('dTotalOutSub').textContent = outs.length + ' pagamentos';
+  document.getElementById('dSaldo').textContent      = fmt(saldo);
+  document.getElementById('dCount').textContent      = db.length;
+  document.getElementById('dCountSub').textContent   = 'lançamentos';
+  document.getElementById('hdrSaldo').textContent    = fmt(saldo);
+
+  // Donuts entradas
+  setDonut('dRifaArc','dInscArc','dOutrosArc', rifa, insc, outros, totalIn);
+  document.getElementById('dRifaVal').textContent   = fmt(rifa);
+  document.getElementById('dInscVal').textContent   = fmt(insc);
+  document.getElementById('dOutrosVal').textContent = fmt(outros);
+
+  // Donut pagamento
+  setDonut2('dPixArc','dDinArc', pixIn, dinIn, totalIn);
+  document.getElementById('dPixVal').textContent = fmt(pixIn);
+  document.getElementById('dDinVal').textContent = fmt(dinIn);
+
+  // Categorias saídas
+  renderCatBars(outs);
+
+  // Fluxo
+  renderFluxo();
+
+  // Últimas
+  renderUltimas();
+}
+
+function setDonut(id1,id2,id3, v1,v2,v3, total) {
+  const p = t => total > 0 ? (t/total)*100 : 0;
+  const set = (id, pct, offset) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.setAttribute('stroke-dasharray', `${pct} ${100-pct}`);
+    el.setAttribute('transform',`rotate(${-90+(offset/100)*360} 18 18)`);
+  };
+  set(id1, p(v1), 0);
+  set(id2, p(v2), p(v1));
+  set(id3, p(v3), p(v1)+p(v2));
+}
+
+function setDonut2(id1,id2, v1,v2, total) {
+  const p = t => total > 0 ? (t/total)*100 : 0;
+  const set = (id, pct, offset) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.setAttribute('stroke-dasharray', `${pct} ${100-pct}`);
+    el.setAttribute('transform',`rotate(${-90+(offset/100)*360} 18 18)`);
+  };
+  set(id1, p(v1), 0);
+  set(id2, p(v2), p(v1));
+}
+
+function renderCatBars(outs) {
+  const el = document.getElementById('dCatBars');
+  if (!outs.length) {
+    el.innerHTML = '<div class="empty"><div class="ec">✞</div><p>Nenhuma saída registrada.</p></div>';
+    return;
+  }
+  const cats = {};
+  outs.forEach(t => { const c = t.categoria||'Outros'; cats[c] = (cats[c]||0) + t.valor; });
+  const total = Object.values(cats).reduce((s,v)=>s+v,0);
+  el.innerHTML = Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,v]) => {
+    const pct = Math.max(2,(v/total)*100);
+    return `<div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:4px">
+        <span>${catBadge(c)}</span>
+        <span style="font-family:'Cinzel',serif;color:var(--red)">${fmt(v)}</span>
+      </div>
+      <div style="background:rgba(255,255,255,.06);border-radius:20px;height:6px">
+        <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--red-d),var(--red));border-radius:20px;transition:width .6s ease"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderFluxo() {
+  const el = document.getElementById('dFluxo');
+  if (!db.length) {
+    el.innerHTML = '<div class="empty" style="width:100%"><div class="ec">✞</div><p>Nenhuma movimentação.</p></div>';
+    return;
+  }
+  const weeks = {};
+  db.forEach(t => {
+    const d = new Date(t.data + 'T12:00:00');
+    const sow = new Date(d); sow.setDate(d.getDate() - d.getDay());
+    const k = sow.toISOString().slice(0,10);
+    if (!weeks[k]) weeks[k] = {in:0,out:0};
+    if (t.dir==='E') weeks[k].in  += t.valor;
+    else             weeks[k].out += t.valor;
+  });
+  const keys = Object.keys(weeks).sort();
+  const mx = Math.max(...keys.map(k=>Math.max(weeks[k].in,weeks[k].out)),1);
+  el.innerHTML = keys.map(k => {
+    const hi = Math.max(3,(weeks[k].in /mx)*150);
+    const ho = Math.max(3,(weeks[k].out/mx)*150);
+    const lbl = fmtDate(k).slice(0,5);
+    return `<div class="bar-grp">
+      <div class="bar-pair">
+        <div class="bar in"  style="height:${hi}px" title="Entradas: ${fmt(weeks[k].in)}"></div>
+        <div class="bar out" style="height:${ho}px" title="Saídas: ${fmt(weeks[k].out)}"></div>
+      </div>
+      <span class="bar-lbl">${lbl}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderUltimas() {
+  const tbody = document.getElementById('dUltimas');
+  const list = [...db].sort((a,b)=>b.data.localeCompare(a.data)).slice(0,10);
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="5"><div class="empty"><p>Nenhuma movimentação ainda.</p></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(t => `<tr>
+    <td>${fmtDate(t.data)}</td>
+    <td><b>${t.desc}</b></td>
+    <td>${classBadge(t)}</td>
+    <td>${metodoBadge(t.metodo)}</td>
+    <td style="text-align:right">
+      <span class="${t.dir==='E'?'amt-in':'amt-out'}">${t.dir==='E'?'+':'-'}${fmt(t.valor)}</span>
+    </td>
+  </tr>`).join('');
+}
+
+// ════════════════════════════════════════════
+//  BASE DE DADOS
+// ════════════════════════════════════════════
+function renderBase() {
+  const di  = document.getElementById('bFiltroIni').value;
+  const df  = document.getElementById('bFiltroFim').value;
+  const dir = document.getElementById('bFiltroDir').value;
+  const met = document.getElementById('bFiltroMetodo').value;
+
+  let list = [...db].sort((a,b)=>b.data.localeCompare(a.data));
+  if (di)  list = list.filter(t => t.data >= di);
+  if (df)  list = list.filter(t => t.data <= df);
+  if (dir) list = list.filter(t => t.dir === dir);
+  if (met) list = list.filter(t => t.metodo === met);
+
+  const tbody = document.getElementById('baseBody');
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="7"><div class="empty"><div class="ec">✞</div><p>Nenhum resultado.</p></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(t => `<tr>
+    <td>${fmtDate(t.data)}</td>
+    <td><b>${t.desc}</b>${t.obs?`<br><small style="color:var(--white-d)">${t.obs}</small>`:''}</td>
+    <td><span class="badge ${t.dir==='E'?'b-insc':'b-saida'}" style="${t.dir==='E'?'background:var(--green-bg);color:var(--green)':''}">
+      ${t.dir==='E'?'Entrada':'Saída'}
+    </span></td>
+    <td>${metodoBadge(t.metodo)}</td>
+    <td>${classBadge(t)}${t.classManual?'<br><small style="color:var(--gold);font-size:.6rem">✏️ Ajustado</small>':''}</td>
+    <td style="text-align:right"><span class="${t.dir==='E'?'amt-in':'amt-out'}">${t.dir==='E'?'+':'-'}${fmt(t.valor)}</span></td>
+    <td>
+      <button class="edit-btn" onclick="openEdit('${t.id}')" title="Editar classificação">✏️</button>
+      <button class="del" onclick="delTx('${t.id}')" title="Excluir">✕</button>
+    </td>
+  </tr>`).join('');
+}
+
+// ════════════════════════════════════════════
+//  CLASSIFICAÇÃO
+// ════════════════════════════════════════════
+function renderClassificacao() {
+  // Entradas por classe
+  const ins = db.filter(t => t.dir === 'E');
+  const getC = t => t.classManual || t.classAuto || 'Outros';
+  const classes = ['Taxa de Inscrição','Rifa','Outros'];
+  document.getElementById('classBody').innerHTML = classes.map(c => {
+    const items = ins.filter(t => getC(t) === c);
+    const pix = items.filter(t=>t.metodo==='pix').reduce((s,t)=>s+t.valor,0);
+    const din = items.filter(t=>t.metodo==='dinheiro').reduce((s,t)=>s+t.valor,0);
+    const tot = items.reduce((s,t)=>s+t.valor,0);
+    const badge = c === 'Taxa de Inscrição' ? 'b-insc' : c === 'Rifa' ? 'b-rifa' : 'b-outros';
+    return `<tr>
+      <td><span class="badge ${badge}">${c}</span></td>
+      <td><b>${items.length}</b></td>
+      <td>${fmt(pix)}</td>
+      <td>${fmt(din)}</td>
+      <td style="text-align:right"><span class="amt-in">+${fmt(tot)}</span></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5"><div class="empty"><p>Sem entradas.</p></div></td></tr>';
+
+  // Saídas por categoria
+  const outs = db.filter(t => t.dir === 'S');
+  const cats = [...new Set(outs.map(t=>t.categoria||'Outros'))];
+  document.getElementById('catBody').innerHTML = cats.length
+    ? cats.sort().map(c => {
+        const items = outs.filter(t=>(t.categoria||'Outros')===c);
+        const pix = items.filter(t=>t.metodo==='pix').reduce((s,t)=>s+t.valor,0);
+        const din = items.filter(t=>t.metodo==='dinheiro').reduce((s,t)=>s+t.valor,0);
+        const tot = items.reduce((s,t)=>s+t.valor,0);
+        return `<tr>
+          <td>${catBadge(c)}</td>
+          <td><b>${items.length}</b></td>
+          <td>${fmt(pix)}</td>
+          <td>${fmt(din)}</td>
+          <td style="text-align:right"><span class="amt-out">-${fmt(tot)}</span></td>
+        </tr>`;
+      }).join('')
+    : '<tr><td colspan="5"><div class="empty"><p>Sem saídas.</p></div></td></tr>';
+}
+
+// ════════════════════════════════════════════
+//  CONTROLE MANUAL
+// ════════════════════════════════════════════
+function setToday() {
+  const t = today();
+  const ids = ['mEntData','mSaiData'];
+  ids.forEach(id => { const el = document.getElementById(id); if (!el.value) el.value = t; });
+}
+
+function addManualEntrada() {
+  const data   = document.getElementById('mEntData').value;
+  const desc   = document.getElementById('mEntDesc').value.trim();
+  const valor  = parseFloat(document.getElementById('mEntValor').value);
+  const metodo = document.getElementById('mEntMetodo').value;
+  const cm     = document.getElementById('mEntClass').value;
+  const vend   = document.getElementById('mEntVend').value;
+  const rifa   = document.getElementById('mEntRifa').value.trim();
+  const obs    = document.getElementById('mEntObs').value.trim();
+
+  if (!data || !desc || isNaN(valor) || valor <= 0 || !metodo) {
+    toast('Preencha data, descrição, valor e método.', 'err'); return;
+  }
+  const tx = {
+    id: uid(), dir: 'E', data, desc, valor, metodo,
+    classAuto: autoClass(valor, 'E'),
+    classManual: cm || null,
+    categoria: null, vendedor: vend, rifaNum: rifa, obs, origem: 'manual'
+  };
+  db.push(tx); save();
+  renderDashboard();
+  toast(`✅ Entrada de ${fmt(valor)} registrada!`);
+  clearEnt();
+}
+
+function clearEnt() {
+  ['mEntDesc','mEntValor','mEntObs','mEntRifa'].forEach(id => document.getElementById(id).value = '');
+  ['mEntMetodo','mEntClass','mEntVend'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('mEntData').value = today();
+}
+
+function addManualSaida() {
+  const data     = document.getElementById('mSaiData').value;
+  const desc     = document.getElementById('mSaiDesc').value.trim();
+  const valor    = parseFloat(document.getElementById('mSaiValor').value);
+  const metodo   = document.getElementById('mSaiMetodo').value;
+  const cat      = document.getElementById('mSaiCat').value;
+  const pago     = document.getElementById('mSaiPago').value.trim();
+  const obs      = document.getElementById('mSaiObs').value.trim();
+
+  if (!data || !desc || isNaN(valor) || valor <= 0 || !metodo || !cat) {
+    toast('Preencha data, descrição, valor, método e categoria.', 'err'); return;
+  }
+  db.push({ id: uid(), dir: 'S', data, desc, valor, metodo, categoria: cat, pago, obs, origem: 'manual', classAuto: null, classManual: null });
+  save();
+  renderDashboard();
+  toast(`✅ Saída de ${fmt(valor)} registrada!`);
+  clearSai();
+}
+
+function clearSai() {
+  ['mSaiDesc','mSaiValor','mSaiObs','mSaiPago'].forEach(id => document.getElementById(id).value = '');
+  ['mSaiMetodo','mSaiCat'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('mSaiData').value = today();
+}
+
+// ════════════════════════════════════════════
+//  EDIT MODAL
+// ════════════════════════════════════════════
+function openEdit(id) {
+  editingId = id;
+  const tx = db.find(t => t.id === id);
+  if (!tx) return;
+  document.getElementById('editClass').value = tx.classManual || tx.classAuto || tx.categoria || '';
+  document.getElementById('editObs').value = tx.obs || '';
+  document.getElementById('editModal').classList.add('open');
+}
+function closeModal() {
+  editingId = null;
+  document.getElementById('editModal').classList.remove('open');
+}
+function saveEdit() {
+  const tx = db.find(t => t.id === editingId);
+  if (!tx) return;
+  const val = document.getElementById('editClass').value;
+  const obs = document.getElementById('editObs').value.trim();
+  if (tx.dir === 'E') tx.classManual = val;
+  else tx.categoria = val;
+  if (obs) tx.obs = obs;
+  save(); closeModal();
+  renderBase(); renderDashboard();
+  toast('✅ Classificação atualizada!');
+}
+document.getElementById('editModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('editModal')) closeModal();
+});
+
+// ════════════════════════════════════════════
+//  DELETE
+// ════════════════════════════════════════════
+function delTx(id) {
+  if (!confirm('Excluir este lançamento?')) return;
+  db = db.filter(t => t.id !== id);
+  save(); renderBase(); renderDashboard();
+  toast('Lançamento removido.', 'warn');
+}
+
+// ════════════════════════════════════════════
+//  MODE TOGGLE
+// ════════════════════════════════════════════
+let importMode = 'csv';
+function setMode(mode) {
+  importMode = mode;
+  document.getElementById('modeCSV').classList.toggle('active', mode==='csv');
+  document.getElementById('modePDF').classList.toggle('active', mode==='pdf');
+  document.getElementById('fileInput').accept = mode === 'pdf' ? '.pdf' : '.csv,.txt';
+  document.getElementById('dropzoneIcon').textContent = mode === 'pdf' ? '📕' : '📂';
+  document.getElementById('dropzoneTitle').textContent = mode === 'pdf'
+    ? 'Clique ou arraste o PDF aqui' : 'Clique ou arraste o arquivo aqui';
+  document.getElementById('dropzoneDesc').textContent = mode === 'pdf'
+    ? 'PDF com texto selecionável (Nubank, PicPay, Bradesco…)'
+    : 'CSV ou TXT · Separado por ; ou ,';
+  document.getElementById('csvHelpPanel').style.display = mode === 'csv' ? '' : 'none';
+  document.getElementById('pdfStatus').style.display = 'none';
+}
+
+// ════════════════════════════════════════════
+//  IMPORT CSV / PDF
+// ════════════════════════════════════════════
+function handleFile(e) {
+  const file = e.target.files[0]; e.target.value='';
+  if (!file) return;
+  if (file.name.toLowerCase().endsWith('.pdf') || importMode === 'pdf') parsePDF(file);
+  else parseCSV(file);
+}
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropzone').classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (!file) return;
+  if (file.name.toLowerCase().endsWith('.pdf')) parsePDF(file);
+  else parseCSV(file);
+}
+
+// ── PDF Parser ───────────────────────────────
+async function parsePDF(file) {
+  const statusEl = document.getElementById('pdfStatus');
+  statusEl.style.display = 'block';
+  statusEl.innerHTML = '⏳ Lendo PDF… aguarde.';
+  try {
+    if (typeof pdfjsLib === 'undefined') throw new Error('PDF.js não carregou. Verifique sua conexão.');
+
+    const ab = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({data: ab}).promise;
+    let fullText = '';
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p);
+      const tc = await page.getTextContent();
+      fullText += tc.items.map(i => i.str).join(' ') + '\n';
+    }
+    statusEl.innerHTML = `✅ PDF lido (${pdf.numPages} página(s)). Processando lançamentos…`;
+    const rows = extractFromPDFText(fullText);
+    buildPreview(rows);
+    if (!rows.length) statusEl.innerHTML = '⚠️ Nenhum lançamento detectado. Tente o modo CSV ou verifique se o PDF tem texto selecionável.';
+    else statusEl.innerHTML = `✅ ${rows.length} lançamento(s) detectado(s) no PDF.`;
+  } catch(err) {
+    statusEl.innerHTML = `❌ Erro ao ler PDF: ${err.message}`;
+    toast('Erro ao ler o PDF.', 'err');
+  }
+}
+
+function extractFromPDFText(text) {
+  const rows = [];
+  // Normalize: collapse whitespace
+  const t = text.replace(/\s+/g,' ');
+
+  // Pattern: DD/MM/YYYY or YYYY-MM-DD followed by description and value
+  // Tries to match: date ... description ... R$ value or value with comma/dot
+  const dateRe = /(\d{2}\/\d{2}\/\d{4}|\d{4}-\d{2}-\d{2})/g;
+  const valRe  = /R?\$?\s*([-+]?\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{2}))/g;
+
+  // Split text into candidate lines around dates
+  const segments = t.split(/(?=\d{2}\/\d{2}\/\d{4}|\d{4}-\d{2}-\d{2})/g);
+
+  segments.forEach(seg => {
+    const dateMatch = seg.match(/^(\d{2}\/\d{2}\/\d{4}|\d{4}-\d{2}-\d{2})/);
+    if (!dateMatch) return;
+    let rawDate = dateMatch[1];
+    // Normalize to YYYY-MM-DD
+    let isoDate;
+    if (rawDate.includes('/')) {
+      const [d,m,y] = rawDate.split('/');
+      isoDate = `${y}-${m}-${d}`;
+    } else { isoDate = rawDate; }
+
+    // Extract all values from segment
+    const vals = [];
+    let vm;
+    valRe.lastIndex = 0;
+    const segForVal = seg.slice(dateMatch[0].length);
+    while ((vm = valRe.exec(segForVal)) !== null) {
+      const raw = vm[1].replace(/\./g,'').replace(',','.');
+      const n = parseFloat(raw);
+      if (!isNaN(n) && Math.abs(n) >= 1) vals.push(n);
+    }
+    if (!vals.length) return;
+    const valor = vals[vals.length - 1]; // last number usually is the transaction value
+    const absVal = Math.abs(valor);
+
+    // Description: text between date and first value occurrence
+    let desc = segForVal.replace(/R?\$?\s*[-+]?\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{2})/g,'').trim();
+    desc = desc.replace(/\s+/g,' ').slice(0,80).trim();
+    if (!desc) desc = 'Lançamento PDF';
+
+    // Determine direction
+    const isOut = valor < 0
+      || /pagamento|compra|debito|débito|saque|transferência enviada|ted enviado/i.test(desc);
+    const dir = isOut ? 'S' : 'E';
+
+    // Determine method
+    const metodo = /pix/i.test(desc) ? 'pix'
+      : /dinheiro|espécie|caixa/i.test(desc) ? 'dinheiro' : 'pix';
+
+    // Categoria for saídas
+    let categoria = 'Outros';
+    if (/aliment|lanche|restaur|mercado|padaria/i.test(desc)) categoria = 'Alimentação';
+    else if (/material|decoração|decora|compra|loja/i.test(desc)) categoria = 'Material';
+    else if (/transport|uber|99|ônibus|gasolina/i.test(desc)) categoria = 'Transporte';
+    else if (/gráfica|impressão|impres|banner/i.test(desc)) categoria = 'Gráfica';
+    else if (/música|som|ministério/i.test(desc)) categoria = 'Música';
+    else if (/evento|estrutura|aluguel|local/i.test(desc)) categoria = 'Evento';
+
+    rows.push({ isoDate, desc, absVal, dir, metodo, categoria });
+  });
+  return rows;
+}
+
+// buildPreview: shared by CSV and PDF paths
+function buildPreview(pdfRows) {
+  // pdfRows: [{isoDate, desc, absVal, dir, metodo, categoria}]
+  pendingImport = [];
+  let skipped = 0;
+  pdfRows.forEach(r => {
+    const dup = db.find(t => t.data===r.isoDate && Math.abs(t.valor-r.absVal)<0.01 && t.desc===r.desc);
+    if (dup) { skipped++; return; }
+    pendingImport.push({
+      id: uid(), dir: r.dir, data: r.isoDate, desc: r.desc, valor: r.absVal,
+      metodo: r.metodo, classAuto: autoClass(r.absVal, r.dir), classManual: null,
+      categoria: r.dir==='S' ? r.categoria : null, obs: '', origem: 'pdf'
+    });
+  });
+  renderPreviewTable(skipped);
+}
+
+function parseCSV(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    const lines = e.target.result.split('\n').map(l=>l.trim()).filter(l=>l);
+    const pdfRows = [];
+    let skippedCSV = 0;
+    lines.forEach((line,i) => {
+      if (i === 0 && /data|date/i.test(line)) return;
+      const sep = line.includes(';') ? ';' : ',';
+      const cols = line.split(sep).map(c=>c.trim().replace(/^"|"$/g,''));
+      if (cols.length < 4) return;
+      const [data, desc, valorRaw, dir, metodoRaw, categoriaRaw] = cols;
+      const valor = parseFloat(String(valorRaw).replace(',','.').replace(/[^0-9.\-]/g,''));
+      if (!data || !desc || isNaN(valor)) return;
+      const absVal = Math.abs(valor);
+      const direction = dir?.toUpperCase() === 'S' || valor < 0 ? 'S' : 'E';
+      const metodo = (metodoRaw||'pix').toLowerCase().includes('din') ? 'dinheiro' : 'pix';
+      const categoria = categoriaRaw || 'Outros';
+      pdfRows.push({ isoDate: data, desc, absVal, dir: direction, metodo, categoria });
+    });
+    buildPreview(pdfRows);
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+function renderPreviewTable(skipped=0) {
+  const prevBody = document.getElementById('prevBody');
+  prevBody.innerHTML = pendingImport.map(t => `<tr>
+    <td>${fmtDate(t.data)}</td>
+    <td><b>${t.desc}</b></td>
+    <td><span class="badge ${t.dir==='E'?'b-insc':'b-saida'}">${t.dir==='E'?'Entrada':'Saída'}</span></td>
+    <td>${metodoBadge(t.metodo)}</td>
+    <td>${t.dir==='E' ? `<span class="badge ${t.classAuto==='Taxa de Inscrição'?'b-insc':t.classAuto==='Rifa'?'b-rifa':'b-outros'}">${t.classAuto}</span>` : catBadge(t.categoria||'Outros')}</td>
+    <td style="text-align:right"><span class="${t.dir==='E'?'amt-in':'amt-out'}">${t.dir==='E'?'+':'-'}${fmt(t.valor)}</span></td>
+  </tr>`).join('') || '<tr><td colspan="6"><div class="empty"><p>Nenhuma linha válida.</p></div></td></tr>';
+
+  document.getElementById('importSummary').innerHTML =
+    `<strong style="color:var(--green)">${pendingImport.length} registro(s)</strong> prontos para importar. ` +
+    (skipped ? `<span style="color:var(--orange)">${skipped} duplicata(s) ignorada(s).</span>` : '');
+  document.getElementById('importPreview').style.display = pendingImport.length ? 'block' : 'none';
+  if (!pendingImport.length) toast('Nenhuma linha válida encontrada.', 'err');
+}
+
+function confirmImport() {
+  const count = pendingImport.length;
+  db.push(...pendingImport);
+  save(); pendingImport = [];
+  document.getElementById('importPreview').style.display = 'none';
+  renderDashboard();
+  toast(`✅ ${count} registro(s) importados com sucesso!`);
+}
+
+function cancelImport() {
+  pendingImport = [];
+  document.getElementById('importPreview').style.display = 'none';
+}
+
+// ════════════════════════════════════════════
+//  EXPORT CSV
+// ════════════════════════════════════════════
+function exportCSV() {
+  const header = 'data;descricao;valor;tipo;metodo;classificacao;categoria;obs\n';
+  const rows = db.map(t =>
+    [t.data, `"${t.desc}"`, (t.dir==='E'?'':'-')+t.valor, t.dir, t.metodo,
+     t.classManual||t.classAuto||'', t.categoria||'', `"${t.obs||''}"`].join(';')
+  ).join('\n');
+  const blob = new Blob(['\uFEFF'+header+rows], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `renovame-extrato-${today()}.csv`;
+  a.click();
+  toast('📥 CSV exportado!');
+}
+
+// ════════════════════════════════════════════
+//  CLEAR ALL
+// ════════════════════════════════════════════
+function clearAll() {
+  if (!confirm('⚠️ Apagar TODOS os lançamentos? Isso não pode ser desfeito.')) return;
+  if (!confirm('Tem certeza? Todos os dados serão perdidos.')) return;
+  db = []; save(); renderDashboard();
+  toast('Base de dados zerada.', 'warn');
+}
+
+// ════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════
+setToday();
+setMode('csv');
+renderDashboard();
+</script>
+</body>
+</html>
